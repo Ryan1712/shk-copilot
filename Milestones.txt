@@ -1,0 +1,247 @@
+Milestone 0 — Run pipeline shell (no real logic yet)
+
+Goal: python -m shk_uc1.cli run ... creates out/<job_id>/01_parse..05_review/ folders and exits cleanly.
+
+Step 0.1 Create .env
+
+Copy .env.example → .env
+
+Add these basics (example):
+
+UC1_OUT_ROOT=out
+
+UC1_MODE=low_memory
+
+UC1_WAIT_TIMEOUT_SEC=900
+
+UC1_WAIT_POLL_SEC=5
+
+Step 0.2 Implement minimal settings.py
+
+Load env values
+
+Provide: out_root, mode, wait timeout/poll
+
+Step 0.3 Implement pipeline/context.py + pipeline/run_uc1.py
+
+You already started these earlier. Ensure:
+
+job_id generation
+
+folder creation
+
+step order calling
+
+Step 0.4 Implement cli.py
+
+Parse args: --pdf --out --mode --template
+
+Call run_uc1_pipeline()
+
+✅ Checkpoint: running CLI generates output folders even if steps are stubs.
+
+Milestone 1 — Step 01 Parse PDF (Python)
+
+Goal: given a PDF, create:
+
+out/<job_id>/01_parse/<pdfname>.md
+
+out/<job_id>/01_parse/<pdfname>_metadata.json
+
+out/<job_id>/manifest.json (handoff file for n8n)
+
+Step 1.1 Define the handoff contract (contracts/)
+
+Implement:
+
+contracts/job_manifest.py
+
+contracts/extraction_result.py
+
+Manifest must include:
+
+job_id
+
+pdf path (or pdf name)
+
+markdown path
+
+metadata path
+
+output extraction path (where n8n should write JSON)
+
+prompt version reference
+
+This is the single most important “enterprise” piece.
+
+Step 1.2 Implement adapters/pdf/lowmem_extractor.py
+
+Use your colleague’s low-memory code (fitz + pdfplumber) but wrap it into:
+
+convert_pdf_to_markdown(pdf_path, out_dir) -> (markdown_path, metadata_path)
+
+Docling can be optional later.
+
+Step 1.3 Implement pipeline/steps/step_01_parse_pdf.py
+
+It should:
+
+call extractor
+
+set ctx.markdown_path, ctx.parser_metadata_path
+
+write manifest.json into out/<job_id>/manifest.json
+
+✅ Checkpoint: After step 01, you can show your manager:
+
+markdown exists
+
+metadata exists
+
+manifest is ready for workflow
+
+Milestone 2 — n8n AI extraction workflow (Step 02 moved to n8n)
+
+Goal: n8n reads manifest + markdown, calls Azure OpenAI, writes:
+
+out/<job_id>/02_extract/extraction_result.json
+
+Step 2.1 Build the n8n workflow (workflows/)
+
+Your n8n workflow should have nodes in this order:
+
+Trigger
+
+Manual trigger (POC) OR watch file location (advanced)
+
+Read manifest.json
+
+Read from filesystem
+
+Read markdown
+
+Use the markdown_path from manifest
+
+Prompt Construction
+
+Load configs/prompts/uc1_prompt_v1.md content (or embed prompt in node)
+
+Attach prompt_version, job_id
+
+Azure OpenAI call
+
+JSON mode enforced
+
+Response processing
+
+defensive parse
+
+schema_guard (basic check: required keys exist)
+
+Write extraction_result.json
+
+to the path specified in manifest (ex: out/<job_id>/02_extract/extraction_result.json)
+
+Ops
+
+on error: Teams/email notify (optional)
+
+✅ Checkpoint: You can demo n8n separately: “Upload PDF → parse → click run workflow → output JSON appears”.
+
+Milestone 3 — Step 02 Wait Extraction (Python)
+
+Goal: Python pipeline pauses until extraction_result.json exists.
+
+Step 3.1 Implement pipeline/steps/step_02_wait_extraction.py
+
+It should:
+
+look for expected output path from manifest.json OR compute it from ctx.paths
+
+poll every N seconds until timeout
+
+when found: load JSON into ctx.extracted_payload
+
+store a copy into ctx.llm_raw_response_path if you want audit (optional)
+
+✅ Checkpoint: End-to-end now works across Python + n8n.
+
+Milestone 4 — Step 03 Validate (Python)
+
+Goal: generate “flags” (low confidence / missing / totals mismatch) and save:
+
+03_validate/validation_flags.json
+
+Step 4.1 Decide minimal validation rules (POC)
+
+Keep it simple for POC:
+
+if any required section missing → flag
+
+if any value has confidence < threshold → flag
+
+if totals don’t match (if you extract totals) → flag
+
+Step 4.2 Implement domain/validation_rules.py
+
+pure functions: validate(payload) -> list[flags]
+
+Step 4.3 Implement pipeline/steps/step_03_validate.py
+
+call validate
+
+write JSON flags artifact
+
+attach to ctx.flags
+
+✅ Checkpoint: You can answer the RFP line: “flag exceptions/low-confidence cells”.
+
+Milestone 5 — Step 04 Write Excel Draft (Python)
+
+Goal: write draft Excel template output:
+
+04_excel/<pdfname>_draft.xlsx
+
+Step 5.1 Decide “POC Excel output”
+
+Since you may not have SHK template now, do:
+
+Sheet 1: RAW_EXTRACT_JSON (dump JSON nicely)
+
+Sheet 2: FLAGS (flags table)
+
+(Optional) basic mapping to 3 sheets: IncomeStatement / BalanceSheet / CashFlow if your JSON has them.
+
+Step 5.2 Implement domain/mapping_rules.py
+
+mapping config file driven later
+
+for POC keep a simple mapping dictionary
+
+Step 5.3 Implement pipeline/steps/step_04_write_excel.py
+
+open template if exists else create workbook
+
+write outputs
+
+set ctx.draft_excel_path
+
+✅ Checkpoint: You now have a demoable output Excel.
+
+Milestone 6 — Step 05 Review Artifacts (Python)
+
+Goal: create lightweight “human review pack”:
+
+checklist markdown file
+
+summary JSON
+
+Step 6.1 Implement pipeline/steps/step_05_review_artifacts.py
+
+Create:
+
+05_review/review_checklist.md
+
+05_review/run_summary.json (job_id, timings, paths, counts)
+
+✅ Checkpoint: You have the “human-in-the-loop review” story.

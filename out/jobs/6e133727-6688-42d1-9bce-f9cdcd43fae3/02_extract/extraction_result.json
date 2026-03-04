@@ -1,0 +1,176 @@
+{
+  "prompt_version": "uc1-finstmt-v2",
+  "data": {
+    "doc_type": "financial_statement",
+    "period": {
+      "fiscal_year": 2021,
+      "period_type": "annual",
+      "start_date": null,
+      "end_date": "2021-09-30"
+    },
+    "entity": {
+      "company_name": "Sample Company",
+      "currency": "USD"
+    },
+    "statements_present": {
+      "income_statement": true,
+      "balance_sheet": true,
+      "cash_flow": false,
+      "equity_changes": false,
+      "notes": false,
+      "retained_earnings": true
+    },
+    "income_statements": [
+      {
+        "statement_name": "Service",
+        "revenue": 2750,
+        "cost_of_revenue": null,
+        "gross_profit": null,
+        "total_operating_expenses": 1360,
+        "operating_income": 1390,
+        "interest_expense": 40,
+        "income_before_tax": 1350,
+        "income_tax": 405,
+        "net_income": 945,
+        "line_items": [
+          {
+            "label": "Depreciation expense",
+            "value": 100
+          },
+          {
+            "label": "Wages expenses",
+            "value": 1200
+          },
+          {
+            "label": "Supplies expenses",
+            "value": 60
+          }
+        ]
+      },
+      {
+        "statement_name": "Product",
+        "revenue": 6875,
+        "cost_of_revenue": -4125,
+        "gross_profit": 2750,
+        "total_operating_expenses": 1360,
+        "operating_income": 1390,
+        "interest_expense": 40,
+        "income_before_tax": 1350,
+        "income_tax": 405,
+        "net_income": 945,
+        "line_items": [
+          {
+            "label": "Depreciation expense",
+            "value": 100
+          },
+          {
+            "label": "Wages expenses",
+            "value": 1200
+          },
+          {
+            "label": "Supplies expenses",
+            "value": 60
+          }
+        ]
+      }
+    ],
+    "retained_earnings": {
+      "beginning_balance": 820,
+      "net_income": 945,
+      "dividends": -500,
+      "ending_balance": 1265,
+      "line_items": []
+    },
+    "balance_sheet": {
+      "assets_total": 13060,
+      "liabilities_total": 8950,
+      "equity_total": 4165,
+      "line_items": [
+        {
+          "label": "Cash",
+          "value": 1550
+        },
+        {
+          "label": "Accounts receivable",
+          "value": 770
+        },
+        {
+          "label": "Supplies",
+          "value": 40
+        },
+        {
+          "label": "Total current assets",
+          "value": 2360
+        },
+        {
+          "label": "Equipment",
+          "value": 12000
+        },
+        {
+          "label": "Less: Accumulated deprec.",
+          "value": -1300
+        },
+        {
+          "label": "Accounts payable",
+          "value": 60
+        },
+        {
+          "label": "Interest payable",
+          "value": 80
+        },
+        {
+          "label": "Wages payable",
+          "value": 100
+        },
+        {
+          "label": "Income taxes payable",
+          "value": 405
+        },
+        {
+          "label": "Utilities payable",
+          "value": 250
+        },
+        {
+          "label": "Total Current Liabilities",
+          "value": 895
+        },
+        {
+          "label": "Long-term Notes Payable",
+          "value": 8000
+        },
+        {
+          "label": "Owners’ capital",
+          "value": 2900
+        },
+        {
+          "label": "Retained earnings",
+          "value": 1265
+        },
+        {
+          "label": "Total equity",
+          "value": 4165
+        }
+      ]
+    },
+    "cash_flow": {
+      "net_cash_from_operating": null,
+      "net_change_in_cash": null,
+      "ending_cash_balance": null,
+      "line_items": []
+    },
+    "totals_checks": {
+      "balance_sheet_balances": true,
+      "notes": []
+    },
+    "confidence": {
+      "overall": 1,
+      "fields": {
+        "income_statements": 1,
+        "retained_earnings": 1,
+        "balance_sheet": 1
+      }
+    },
+    "summary": "Extracted two income statements (Service and Product) for fiscal year 2021 ending 2021-09-30, retained earnings statement, and balance sheet for Sample Company in USD."
+  },
+  "warnings": []
+}

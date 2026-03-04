@@ -1,0 +1,58 @@
+{
+  "status": "fail",
+  "issue_summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 1
+  },
+  "issues": [
+    {
+      "severity": "error",
+      "code": "BS_NOT_BALANCED",
+      "message": "Balance sheet not balanced: assets=13060 vs liabilities+equity=13115 (diff=55)",
+      "path": "data.balance_sheet"
+    },
+    {
+      "severity": "info",
+      "code": "IS_COST_NEGATIVE",
+      "message": "[Product] cost_of_revenue is negative (-4125); interpreting as negative expense (rev + cost).",
+      "path": "data.income_statements[1].cost_of_revenue"
+    }
+  ],
+  "checks": {
+    "balance_sheet.assets_total": "13060",
+    "balance_sheet.liabilities_plus_equity": "13115",
+    "balance_sheet.abs_diff": "55",
+    "retained_earnings.expected_end": "1265",
+    "retained_earnings.reported_end": "1265",
+    "retained_earnings.abs_diff": "0",
+    "retained_earnings.reconciled": true,
+    "income[0].pretax_expected": "1350",
+    "income[0].pretax_reported": "1350",
+    "income[0].pretax_abs_diff": "0",
+    "income[0].net_income_expected": "945",
+    "income[0].net_income_reported": "945",
+    "income[0].net_income_abs_diff": "0",
+    "income[1].gross_profit_expected": "2750",
+    "income[1].gross_profit_reported": "2750",
+    "income[1].gross_profit_abs_diff": "0",
+    "income[1].operating_income_expected": "1390",
+    "income[1].operating_income_reported": "1390",
+    "income[1].operating_income_abs_diff": "0",
+    "income[1].pretax_expected": "1350",
+    "income[1].pretax_reported": "1350",
+    "income[1].pretax_abs_diff": "0",
+    "income[1].net_income_expected": "945",
+    "income[1].net_income_reported": "945",
+    "income[1].net_income_abs_diff": "0",
+    "confidence.overall": 1.0
+  },
+  "tolerance": "1",
+  "inputs": {
+    "extraction_result_json": "D:\\2. Rikkei\\SHK\\shk_uc1_pilot\\shk-uc1-copilot\\out\\jobs\\920effe3-89f3-4f8a-b646-04654438ea6d\\02_extract\\extraction_result.json"
+  },
+  "outputs": {
+    "normalized_json": "D:\\2. Rikkei\\SHK\\shk_uc1_pilot\\shk-uc1-copilot\\out\\jobs\\920effe3-89f3-4f8a-b646-04654438ea6d\\03_validate\\normalized.json",
+    "validation_report_json": "D:\\2. Rikkei\\SHK\\shk_uc1_pilot\\shk-uc1-copilot\\out\\jobs\\920effe3-89f3-4f8a-b646-04654438ea6d\\03_validate\\validation_report.json"
+  }
+}
