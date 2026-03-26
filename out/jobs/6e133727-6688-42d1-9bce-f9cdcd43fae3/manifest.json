@@ -1,9 +1,0 @@
-{
-  "job_id": "6e133727-6688-42d1-9bce-f9cdcd43fae3",
-  "source_pdf": "D:\\2. Rikkei\\SHK\\shk_uc1_pilot\\shk-uc1-copilot\\data\\Sample-Financial-Statements-1.pdf",
-  "markdown_path": "D:\\2. Rikkei\\SHK\\shk_uc1_pilot\\shk-uc1-copilot\\out\\jobs\\6e133727-6688-42d1-9bce-f9cdcd43fae3\\01_parse\\parsed.md",
-  "metadata_path": "D:\\2. Rikkei\\SHK\\shk_uc1_pilot\\shk-uc1-copilot\\out\\jobs\\6e133727-6688-42d1-9bce-f9cdcd43fae3\\01_parse\\metadata.json",
-  "extraction_result_path": "D:\\2. Rikkei\\SHK\\shk_uc1_pilot\\shk-uc1-copilot\\out\\jobs\\6e133727-6688-42d1-9bce-f9cdcd43fae3\\02_extract\\extraction_result.json",
-  "prompt_version": "v1",
-  "created_at": "2026-02-27T16:50:18.069586"
-}

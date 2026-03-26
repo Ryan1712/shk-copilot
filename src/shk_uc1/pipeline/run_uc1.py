@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+import time
 
 from shk_uc1.settings import Settings
 from shk_uc1.utils.n8n import trigger_n8n_webhook
@@ -22,6 +23,7 @@ from shk_uc1.pipeline.context import PipelineContext
 from shk_uc1.pipeline.steps.step_01_parse_pdf import step_01_parse_pdf
 from shk_uc1.pipeline.steps.step_02_wait_extraction import step_02_wait_extraction
 from shk_uc1.pipeline.steps.step_03_validate import step_03_validate
+from shk_uc1.pipeline.steps.step_04_write_excel import step_04_write_excel
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +64,6 @@ def run_uc1_pipeline(pdf_path: str | Path) -> PipelineContext:
     if getattr(settings, "n8n_webhook_url", None):
         payload = {
             "job_id": ctx.job_id,
-            # optional but useful for debugging
             "job_dir": str(ctx.job_dir),
             "manifest_path": str(ctx.job_dir / "manifest.json"),
             "markdown_path": str(ctx.markdown_path) if ctx.markdown_path else None,
@@ -73,8 +74,6 @@ def run_uc1_pipeline(pdf_path: str | Path) -> PipelineContext:
             logger.info(f"Triggered n8n webhook: status={status}, body={body[:200]}")
         except Exception as e:
             logger.exception(f"Failed to trigger n8n webhook: {e}")
-            # Decide: fail fast or continue waiting.
-            # For now, continue to wait in Step 02 (so you can still run n8n manually).
     else:
         logger.info("N8N webhook URL not set; skipping webhook trigger and proceeding to wait step.")
     # Helpful operator logs (where to look / what n8n should write)
@@ -95,6 +94,9 @@ def run_uc1_pipeline(pdf_path: str | Path) -> PipelineContext:
      # ---- Step 03: Validate extracted JSON (Python) ----
     report = step_03_validate(ctx, tolerance=str(settings.validation_tolerance))
     logger.info(f"Validation complete: status={report['status']}")
-    if report["status"] == "fail":
-        logger.warning("Validation FAILED. Stopping pipeline before Excel generation (Step 04).")
+    
+    # ---- Step 04: Generate Draft Excel (Python) ----
+   
+    draft_excel_path = step_04_write_excel(ctx, settings)
+    logger.info(f"Draft Excel generated: {draft_excel_path}")
     return ctx
